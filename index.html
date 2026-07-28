@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tirana Apartment Price Predictor</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #1a2129;
+    --accent: #4a7c59;
+    --text: #e8ecef;
+    --muted: #8a97a3;
+    --border: #2a333d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 2rem 1rem;
+    display: flex;
+    justify-content: center;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    max-width: 480px;
+    width: 100%;
+  }
+  h1 { font-size: 1.4rem; margin: 0 0 0.4rem; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.6rem; line-height: 1.4; }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin: 1rem 0 0.4rem; }
+  select, input[type="range"] {
+    width: 100%;
+    background: #0f1419;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.6rem;
+    font-size: 0.95rem;
+  }
+  .row-value { display: flex; justify-content: space-between; align-items: center; }
+  .row-value span { color: var(--accent); font-weight: 600; }
+  .checkbox-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+  .checkbox-row input { width: auto; }
+  .result {
+    margin-top: 1.8rem;
+    padding: 1.2rem;
+    background: #0f1419;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .price { font-size: 2rem; font-weight: 700; color: var(--accent); }
+  .confidence { font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem; }
+  .warn { color: #d4a94a; }
+  footer { margin-top: 1.6rem; font-size: 0.75rem; color: var(--muted); text-align: center; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🏠 Tirana Apartment Price Predictor</h1>
+  <p class="subtitle">
+    Estimates apartment sale prices in Tirana, Albania, trained on
+    24 real listings hand-collected from local real estate sites.
+    Portfolio demo, not a professional valuation.
+  </p>
+
+  <label for="neighborhood">Neighborhood</label>
+  <select id="neighborhood"></select>
+
+  <label for="bedrooms">
+    <div class="row-value">Bedrooms <span id="bedrooms-val">1</span></div>
+  </label>
+  <input type="range" id="bedrooms" min="0" max="4" step="1" value="1">
+
+  <label for="living">
+    <div class="row-value">Living rooms <span id="living-val">1</span></div>
+  </label>
+  <input type="range" id="living" min="0" max="2" step="1" value="1">
+
+  <div class="checkbox-row">
+    <input type="checkbox" id="extra">
+    <label for="extra" style="margin:0;">Has extra space (parking / terrace)</label>
+  </div>
+
+  <div class="result">
+    <div class="price" id="price">—</div>
+    <div class="confidence" id="confidence"></div>
+  </div>
+
+  <footer>
+    Model trained on 24 real listings &middot;
+    <a href="https://github.com/dautidion9-rgb/tirana-house-price-prediction" target="_blank">
+      full methodology on GitHub
+    </a>
+  </footer>
+</div>
+
+<script>
+let MODEL = null;
+
+async function loadModel() {
+  const res = await fetch("model.json");
+  MODEL = await res.json();
+
+  const select = document.getElementById("neighborhood");
+  MODEL.neighborhoods.forEach(n => {
+    const opt = document.createElement("option");
+    opt.value = n;
+    opt.textContent = n;
+    select.appendChild(opt);
+  });
+
+  predict();
+}
+
+function predict() {
+  if (!MODEL) return;
+
+  const neighborhood = document.getElementById("neighborhood").value;
+  const bedrooms = parseInt(document.getElementById("bedrooms").value);
+  const living = parseInt(document.getElementById("living").value);
+  const hasExtra = document.getElementById("extra").checked;
+  const totalRooms = bedrooms + living;
+
+  document.getElementById("bedrooms-val").textContent = bedrooms;
+  document.getElementById("living-val").textContent = living;
+
+  // Reproduce the exact linear model: prediction = intercept
+  // + sum(coefficient * feature_value) for every feature.
+  // One-hot features are 1 for the matching category, 0 otherwise --
+  // this mirrors sklearn's OneHotEncoder output exactly.
+  let prediction = MODEL.intercept;
+  prediction += (MODEL.coefficients["num__total_rooms"] || 0) * totalRooms;
+
+  const neighborhoodKey = `cat__neighborhood_${neighborhood}`;
+  prediction += MODEL.coefficients[neighborhoodKey] || 0;
+
+  const extraKey = `cat__has_extra_space_${hasExtra ? "True" : "False"}`;
+  prediction += MODEL.coefficients[extraKey] || 0;
+
+  document.getElementById("price").textContent =
+    "€ " + Math.round(prediction).toLocaleString("en-US");
+
+  const count = MODEL.listing_counts[neighborhood] || 0;
+  const confidenceEl = document.getElementById("confidence");
+  if (count <= 2) {
+    confidenceEl.innerHTML = `<span class="warn">⚠️ Based on only ${count} real listing(s) in this neighborhood — treat as rough.</span>`;
+  } else {
+    confidenceEl.textContent = `Based on ${count} real listings in this neighborhood.`;
+  }
+}
+
+document.getElementById("neighborhood").addEventListener("change", predict);
+document.getElementById("bedrooms").addEventListener("input", predict);
+document.getElementById("living").addEventListener("input", predict);
+document.getElementById("extra").addEventListener("change", predict);
+
+loadModel();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+neighborhood,bedrooms,living_rooms,has_extra_space,size_m2,price_eur,total_rooms
+Stadiumi Dinamo,0,1,False,,105000,1
+Casa Italia,1,1,False,,87960,2
+Liqeni,2,1,True,,329000,3
+Yzberisht,2,1,False,,166000,3
+Ish Ekspozita,3,1,False,,422400,4
+Rruga e Dibres,2,1,False,,157600,3
+Kompleksi E88,1,1,False,,181000,2
+Yzberisht,1,1,False,,105000,2
+Fusha Aviacionit,2,1,True,,191000,3
+Rruga e Kavajes,2,1,True,,200000,3
+Paskuqan,1,1,False,,76000,2
+Ish Fusha Aviacionit,2,1,True,,190000,3
+Ish Fusha Aviacionit,2,1,True,,207000,3
+Ish Fusha Aviacionit,2,1,True,,202000,3
+Rruga e Kavajes,1,1,False,,133110,2
+Kamez,1,1,False,,65000,2
+Komuna e Parisit,1,1,False,,146000,2
+Komuna e Parisit,1,1,False,,138000,2
+Rruga Elbasanit,2,1,False,,150000,3
+Astir,0,1,False,44.0,69000,1
+Fusha Aviacionit,2,1,False,,190400,3
+Kinostudio,2,1,False,,140000,3
+Fresku,2,1,True,,130000,3
+Rruga e Kavajes,2,1,False,,137605,3
