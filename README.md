@@ -4,7 +4,7 @@ A fully static, client-side version of the [Tirana house price
 prediction project](https://github.com/dautidion9-rgb/tirana-house-price-prediction)
 — no server, no backend, deployable free on Cloudflare Pages.
 
-**Live demo:** _add your Cloudflare Pages URL here once deployed_
+**Live demo:** **Live demo:** https://tirana-price-app.pages.dev_
 
 ## Why static instead of a Python server
 
