@@ -1,10 +1,11 @@
 # Tirana Apartment Price Predictor — Static Web App (Cloudflare Pages)
-
+A deployed, interactive version of this project is available at tirana-price-static."
 A fully static, client-side version of the [Tirana house price
 prediction project](https://github.com/dautidion9-rgb/tirana-house-price-prediction)
 — no server, no backend, deployable free on Cloudflare Pages.
 
-**Live demo:** **Live demo:** https://tirana-price-app.pages.dev_
+**Live demo:** **Live demo:** tirana-price-static.dautidion9.workers.dev
+
 
 ## Why static instead of a Python server
 
